@@ -1,0 +1,14 @@
+# Configuration FlowRH
+# Ce fichier contient des secrets — ne JAMAIS le partager publiquement
+
+# Clé secrète pour signer les tokens JWT (générée aléatoirement)
+SECRET_KEY=p-i6_56L7B2c_tZUCfRTQGGq_CNd5i85kyn25Wq337pDPxSRa2Ae1bB9oLyL85WNquaQnY7K-KrCGU5JMx6sSA
+
+# Durée de validité d'un token de connexion en minutes (1440 = 24h)
+ACCESS_TOKEN_EXPIRE_MINUTES=1440
+
+# Base de données (SQLite par défaut, fichier local)
+DATABASE_URL=sqlite:///./attrition.db
+
+# Origines autorisées pour les requêtes CORS
+CORS_ORIGINS=http://localhost,http://localhost:8000,http://127.0.0.1:8000

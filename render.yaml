@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: flowrh-api
+    runtime: docker
+    plan: free
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "1440"
+      - key: DATABASE_URL
+        value: "sqlite:///./attrition.db"
+    healthCheckPath: /health

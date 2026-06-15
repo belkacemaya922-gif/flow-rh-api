@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowRH — Plateforme RH</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+[data-theme="light"]{
+  --bg:#F4F1EC; --surface:#FFFFFF; --surface-2:#FAF7F1; --surface-3:#EFEAE0;
+  --border:#E5E0D6; --border-strong:#D6CFC0;
+  --text:#1C1815; --text-mid:#5C5751; --text-dim:#8E8780;
+  --terra:#B85C3F; --terra-soft:#F2DDD2;
+  --forest:#3D6B5C; --forest-soft:#D4E3DC;
+  --ocre:#C8943E; --ocre-soft:#F1E1C0;
+  --red:#B3402F; --red-soft:#F4D7D0;
+  --green:#3D8B6E; --green-soft:#D2E8DD;
+  --blue:#4A6B8C; --blue-soft:#D9E2EC;
+  --ink:#1C1815;
+  --shadow-sm:0 1px 2px rgba(28,24,21,0.04);
+  --shadow:0 2px 8px rgba(28,24,21,0.05);
+  --shadow-lg:0 8px 24px rgba(28,24,21,0.08);
+}
+[data-theme="dark"]{
+  --bg:#1A1815; --surface:#252220; --surface-2:#2E2A27; --surface-3:#36322E;
+  --border:#3A3530; --border-strong:#4A4540;
+  --text:#EFEBE5; --text-mid:#B5B0A9; --text-dim:#7E7A74;
+  --terra:#D17C5E; --terra-soft:#3D2A22;
+  --forest:#6BAA94; --forest-soft:#1F3A32;
+  --ocre:#DDB163; --ocre-soft:#3A2E1C;
+  --red:#D86855; --red-soft:#3A201A;
+  --green:#6BBD9C; --green-soft:#1E3A2E;
+  --blue:#7B9FBE; --blue-soft:#1F2C3A;
+  --ink:#0F0D0B;
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.2);
+  --shadow:0 2px 8px rgba(0,0,0,0.25);
+  --shadow-lg:0 8px 24px rgba(0,0,0,0.35);
+}
+
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'DM Sans',sans-serif; font-size:14px; line-height:1.55;
+  -webkit-font-smoothing:antialiased; transition:background 200ms,color 200ms;
+}
+button{font-family:inherit}
+
+.app{display:grid; grid-template-columns:230px 1fr; min-height:100vh}
+
+/* ─────── SIDEBAR ─────── */
+.sidebar{
+  background:var(--bg); padding:24px 16px; position:sticky; top:0; height:100vh;
+  display:flex; flex-direction:column; border-right:1px solid var(--border);
+}
+.brand{display:flex; align-items:center; gap:11px; padding:4px 10px; margin-bottom:30px}
+.brand-mono{
+  width:34px; height:34px; border-radius:7px;
+  background:var(--ink); color:var(--bg);
+  display:grid; place-items:center;
+  font-family:'Fraunces',serif; font-weight:600; font-size:17px;
+  font-style:italic;
+}
+.brand-txt{
+  font-family:'Fraunces',serif; font-weight:600; font-size:19px;
+  letter-spacing:-0.3px; color:var(--text);
+}
+.brand-txt span{font-style:italic; color:var(--terra); font-weight:500}
+
+.nav-group{margin-top:12px}
+.nav-head{
+  font-size:11px; font-weight:600; color:var(--text-dim);
+  text-transform:uppercase; letter-spacing:1.3px;
+  padding:0 12px; margin-bottom:6px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:11px; width:100%;
+  padding:9px 12px; border-radius:7px;
+  background:none; border:none; cursor:pointer;
+  color:var(--text-mid); font-size:14px; font-weight:500;
+  text-align:left; transition:background 140ms,color 140ms;
+}
+.nav-item:hover{background:var(--surface-2); color:var(--text)}
+.nav-item.active{background:var(--surface); color:var(--text); font-weight:600; box-shadow:var(--shadow-sm)}
+.nav-item.active .nav-dot{background:var(--terra)}
+.nav-dot{
+  width:5px; height:5px; border-radius:50%; background:transparent;
+  margin-left:auto; transition:background 140ms;
+}
+.nav-ico{width:16px; height:16px; flex-shrink:0; opacity:0.85}
+
+.sidebar-foot{margin-top:auto; padding-top:14px; border-top:1px solid var(--border)}
+.user-mini{
+  display:flex; align-items:center; gap:10px;
+  padding:8px 10px; border-radius:8px; cursor:pointer;
+  transition:background 140ms;
+}
+.user-mini:hover{background:var(--surface-2)}
+.av{
+  width:30px; height:30px; border-radius:50%;
+  background:var(--terra); color:white;
+  display:grid; place-items:center;
+  font-weight:600; font-size:12px;
+}
+.user-info{flex:1; min-width:0}
+.user-info b{font-size:13px; color:var(--text); font-weight:600; display:block; overflow:hidden; text-overflow:ellipsis}
+.user-info span{font-size:11px; color:var(--text-dim)}
+
+/* ─────── MAIN ─────── */
+.main{padding:24px 32px 60px; overflow-x:hidden}
+
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:24px; gap:16px; flex-wrap:wrap;
+}
+.greet h1{
+  font-family:'Fraunces',serif; font-weight:600; font-size:26px;
+  letter-spacing:-0.5px; color:var(--text); line-height:1.2;
+}
+.greet h1 em{color:var(--terra); font-style:italic}
+.greet p{color:var(--text-mid); font-size:13px; margin-top:2px}
+
+.top-actions{display:flex; gap:8px; align-items:center}
+.search-wrap{
+  display:flex; align-items:center; gap:10px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:9px; padding:8px 14px; min-width:280px;
+  transition:border-color 140ms,box-shadow 140ms;
+}
+.search-wrap:focus-within{border-color:var(--terra); box-shadow:0 0 0 3px var(--terra-soft)}
+.search-wrap input{
+  background:none; border:none; color:var(--text);
+  font-family:inherit; font-size:13px; outline:none; flex:1;
+}
+.search-wrap input::placeholder{color:var(--text-dim)}
+.kbd{
+  font-size:10px; padding:2px 6px; border-radius:4px;
+  background:var(--surface-2); color:var(--text-dim);
+  border:1px solid var(--border); font-family:monospace;
+}
+
+.ico-btn{
+  width:38px; height:38px; display:grid; place-items:center;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:9px; color:var(--text); cursor:pointer;
+  transition:background 140ms; position:relative;
+}
+.ico-btn:hover{background:var(--surface-2)}
+.bell-dot{position:absolute; width:7px; height:7px; border-radius:50%;
+  background:var(--red); top:9px; right:10px; border:2px solid var(--surface)}
+
+.page{display:none}
+.page.active{display:block; animation:slideIn 220ms ease}
+@keyframes slideIn{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:translateY(0)}}
+
+/* ─────── KPI ROW ─────── */
+.kpi-row{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px}
+.kpi{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:11px; padding:16px 18px; position:relative;
+  transition:transform 180ms,box-shadow 180ms;
+}
+.kpi:hover{transform:translateY(-1px); box-shadow:var(--shadow)}
+.kpi-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px}
+.kpi-name{font-size:12px; color:var(--text-mid); font-weight:500}
+.kpi-acc{
+  width:22px; height:22px; border-radius:6px;
+  display:grid; place-items:center;
+  background:var(--terra-soft); color:var(--terra);
+}
+.kpi-acc.fo{background:var(--forest-soft); color:var(--forest)}
+.kpi-acc.oc{background:var(--ocre-soft); color:#8B6428}
+.kpi-acc.bl{background:var(--blue-soft); color:var(--blue)}
+.kpi-num{
+  font-family:'Fraunces',serif; font-weight:600; font-size:28px;
+  letter-spacing:-0.8px; color:var(--text); line-height:1.1;
+}
+.kpi-delta{
+  display:flex; align-items:center; gap:6px;
+  margin-top:8px; font-size:12px;
+}
+.kpi-delta .arrow{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:16px; height:16px; border-radius:4px; font-weight:700; font-size:10px;
+}
+.kpi-delta.up .arrow{background:var(--green-soft); color:var(--green)}
+.kpi-delta.down .arrow{background:var(--red-soft); color:var(--red)}
+.kpi-delta.up{color:var(--green)} .kpi-delta.down{color:var(--red)}
+.kpi-delta .lbl{color:var(--text-dim); font-weight:400}
+
+/* ─────── CHART ROW ─────── */
+.row-2{display:grid; grid-template-columns:1.4fr 1fr; gap:14px; margin-bottom:14px}
+.row-3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:14px}
+.row-1{margin-bottom:14px}
+
+.card{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; padding:20px 22px;
+}
+.card.cream{background:var(--surface-2)}
+.card.terra{background:#F8E8DF; border-color:#EDD3C4}
+.card.forest{background:#E3EEE8; border-color:#CCDFD5}
+
+.card-head{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:16px; gap:10px;
+}
+.card-title{
+  font-family:'Fraunces',serif; font-weight:600; font-size:17px;
+  letter-spacing:-0.3px; color:var(--text);
+}
+.card-sub{font-size:12px; color:var(--text-dim); margin-top:2px}
+.tag{
+  display:inline-flex; align-items:center; gap:5px;
+  padding:4px 10px; border-radius:6px;
+  background:var(--surface-2); border:1px solid var(--border);
+  font-size:11px; color:var(--text-mid); font-weight:500; cursor:pointer;
+}
+.tag:hover{background:var(--surface-3)}
+
+.canvas-box{position:relative; height:240px}
+.canvas-box.tall{height:280px}
+.canvas-box.short{height:180px}
+
+/* Department legend chips */
+.leg-row{display:flex; gap:18px; margin-top:14px; padding-top:14px; border-top:1px solid var(--border)}
+.leg-it{display:flex; flex-direction:column}
+.leg-l{display:flex; align-items:center; gap:7px; font-size:12px; color:var(--text-mid)}
+.leg-l::before{content:''; width:9px; height:9px; border-radius:2px; background:var(--terra)}
+.leg-it.f2 .leg-l::before{background:var(--ocre)}
+.leg-it.f3 .leg-l::before{background:var(--forest)}
+.leg-v{font-family:'Fraunces',serif; font-size:16px; font-weight:600; padding-left:16px; margin-top:2px}
+
+/* ─────── TABLE ─────── */
+.tbl-wrap{background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden}
+.tbl-head{display:flex; align-items:center; justify-content:space-between; padding:18px 22px}
+table{width:100%; border-collapse:collapse}
+thead th{
+  text-align:left; padding:11px 22px; font-size:11px; font-weight:600;
+  color:var(--text-dim); text-transform:uppercase; letter-spacing:0.8px;
+  border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+  background:var(--surface-2);
+}
+tbody td{padding:13px 22px; font-size:13px; border-bottom:1px solid var(--border); color:var(--text)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background 100ms; cursor:pointer}
+tbody tr:hover{background:var(--surface-2)}
+.cell-dim{color:var(--text-mid)}
+
+.pill{
+  display:inline-flex; align-items:center; gap:5px;
+  padding:4px 10px; border-radius:999px; font-size:11px; font-weight:600;
+}
+.pill::before{content:''; width:5px; height:5px; border-radius:50%}
+.pill.high{background:var(--red-soft); color:var(--red)} .pill.high::before{background:var(--red)}
+.pill.mid{background:var(--ocre-soft); color:#8B6428} .pill.mid::before{background:var(--ocre)}
+.pill.low{background:var(--green-soft); color:var(--green)} .pill.low::before{background:var(--green)}
+
+.row-act{display:flex; gap:8px; color:var(--text-dim)}
+.row-act svg{cursor:pointer; transition:color 140ms}
+.row-act svg:hover{color:var(--text)}
+
+.empty-state{text-align:center; padding:50px 20px; color:var(--text-dim)}
+.empty-state svg{margin-bottom:12px; opacity:0.5}
+
+/* ─────── SCORE CARD (Wellbeing meter) ─────── */
+.meter-card{display:flex; flex-direction:column; align-items:center; padding:24px 22px}
+.meter-svg-wrap{position:relative; width:100%; height:130px; display:grid; place-items:center}
+.meter-num{position:absolute; bottom:6px; font-family:'Fraunces',serif; font-weight:600; font-size:30px; color:var(--text); letter-spacing:-1px}
+.meter-lvl{margin-top:4px; font-size:12px; color:var(--text-mid)}
+
+/* Note card */
+.note{
+  background:var(--ink); color:var(--bg);
+  border-radius:10px; padding:14px 16px;
+  display:flex; gap:12px; align-items:center; margin-top:14px;
+}
+.note-sq{
+  width:36px; height:36px; border-radius:8px;
+  background:var(--terra); color:white;
+  display:grid; place-items:center; flex-shrink:0;
+  font-family:'Fraunces',serif; font-weight:600; font-size:15px;
+}
+.note-tx{font-size:12px; line-height:1.45}
+.note-tx b{font-weight:600; font-size:13px; display:block; margin-bottom:1px}
+
+/* ─────── FORM ─────── */
+.form-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px 18px}
+.field{display:flex; flex-direction:column; gap:6px}
+.field label{font-size:12px; color:var(--text); font-weight:500}
+.field input,.field select,.field textarea{
+  background:var(--bg); border:1px solid var(--border); border-radius:8px;
+  padding:10px 13px; color:var(--text); font-family:inherit; font-size:13px;
+  outline:none; transition:border-color 140ms,box-shadow 140ms;
+}
+.field input:focus,.field select:focus{
+  border-color:var(--terra); box-shadow:0 0 0 3px var(--terra-soft); background:var(--surface);
+}
+
+.btn{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:10px 18px; border-radius:8px;
+  font-family:inherit; font-size:13px; font-weight:600;
+  border:1px solid transparent; cursor:pointer;
+  transition:transform 120ms,background 120ms,border-color 120ms;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--ink); color:var(--bg)}
+.btn-primary:hover{background:#2E2925}
+.btn-terra{background:var(--terra); color:white}
+.btn-terra:hover{background:#A04F35}
+.btn-ghost{background:var(--surface); color:var(--text); border-color:var(--border)}
+.btn-ghost:hover{background:var(--surface-2)}
+.btn-danger{background:var(--red-soft); color:var(--red); border-color:rgba(179,64,47,0.3)}
+.btn-sm{padding:6px 12px; font-size:12px}
+
+/* Result panel */
+.result{display:none; margin-top:20px; padding:22px 24px;
+  background:var(--surface-2); border:1px solid var(--border); border-radius:11px}
+.result.show{display:block; animation:slideIn 280ms}
+.result-grid{display:grid; grid-template-columns:1fr 1fr; gap:24px}
+.result-lbl{font-size:11px; color:var(--text-mid); margin-bottom:6px;
+  text-transform:uppercase; letter-spacing:0.7px; font-weight:600}
+.result-big{font-family:'Fraunces',serif; font-size:54px; font-weight:600; letter-spacing:-2px; line-height:1; color:var(--text)}
+.result-big.high{color:var(--red)} .result-big.mid{color:#8B6428} .result-big.low{color:var(--green)}
+.result-tag{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:5px 13px; border-radius:999px; font-size:12px; font-weight:600;
+  margin-top:10px;
+}
+.result-tag.high{background:var(--red-soft); color:var(--red)}
+.result-tag.mid{background:var(--ocre-soft); color:#8B6428}
+.result-tag.low{background:var(--green-soft); color:var(--green)}
+
+.recs{list-style:none; display:flex; flex-direction:column; gap:7px}
+.recs li{
+  display:flex; align-items:flex-start; gap:9px;
+  padding:11px 13px; background:var(--surface); border:1px solid var(--border);
+  border-radius:8px; font-size:13px;
+}
+.recs li::before{content:'—'; color:var(--terra); font-weight:700; flex-shrink:0}
+
+/* Wellbeing dimension bars */
+.wb-bars{display:grid; gap:11px; margin-top:14px}
+.wb-row{display:flex; flex-direction:column; gap:5px}
+.wb-head{display:flex; justify-content:space-between; font-size:12px}
+.wb-head .l{color:var(--text-mid)} .wb-head .v{color:var(--text); font-weight:600}
+.wb-track{height:5px; background:var(--surface-3); border-radius:3px; overflow:hidden}
+.wb-fill{height:100%; transition:width 750ms cubic-bezier(0.4,0,0.2,1)}
+.wb-fill.f1{background:var(--terra)} .wb-fill.f2{background:var(--ocre)}
+.wb-fill.f3{background:var(--forest)} .wb-fill.f4{background:var(--blue)}
+
+/* Filters */
+.filters{display:flex; gap:7px; flex-wrap:wrap}
+.flt{
+  padding:6px 13px; border-radius:7px; font-size:12px; font-weight:500;
+  background:var(--bg); border:1px solid var(--border); color:var(--text-mid);
+  cursor:pointer; transition:all 130ms;
+}
+.flt:hover{color:var(--text)}
+.flt.active{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+
+.pagi{display:flex; align-items:center; justify-content:space-between;
+  padding:14px 22px; border-top:1px solid var(--border); font-size:12px; color:var(--text-mid)}
+.pagi-btns{display:flex; gap:5px}
+.pagi-btns button{
+  min-width:30px; height:30px; padding:0 10px;
+  background:var(--surface); border:1px solid var(--border); border-radius:6px;
+  color:var(--text-mid); cursor:pointer; font-weight:500; font-size:12px;
+}
+.pagi-btns button:hover{color:var(--text)}
+.pagi-btns button.active{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+
+/* Auth */
+.auth-wrap{max-width:430px; margin:20px auto}
+.auth-tabs{display:grid; grid-template-columns:1fr 1fr; background:var(--surface-2);
+  border-radius:8px; padding:4px; margin-bottom:18px; border:1px solid var(--border)}
+.auth-tab{padding:9px; border-radius:6px; border:none; cursor:pointer;
+  background:none; color:var(--text-mid); font-family:inherit; font-size:13px; font-weight:600}
+.auth-tab.active{background:var(--surface); color:var(--text); box-shadow:var(--shadow-sm)}
+
+.alert{display:none; padding:10px 13px; border-radius:7px; font-size:13px; margin-top:12px}
+.alert.show{display:block}
+.alert-err{background:var(--red-soft); color:var(--red); border:1px solid rgba(179,64,47,0.2)}
+.alert-ok{background:var(--green-soft); color:var(--green); border:1px solid rgba(61,139,110,0.2)}
+
+.spin{
+  width:14px; height:14px; border:2px solid rgba(0,0,0,0.1);
+  border-top-color:var(--ink); border-radius:50%;
+  animation:spin 700ms linear infinite; display:inline-block;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Profile */
+.profile-block{display:grid; grid-template-columns:240px 1fr; gap:20px; align-items:start}
+.profile-side{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:12px; padding:24px 22px; text-align:center;
+}
+.av-big{
+  width:80px; height:80px; border-radius:18px; margin:0 auto 14px;
+  background:var(--terra); color:white;
+  display:grid; place-items:center;
+  font-family:'Fraunces',serif; font-weight:600; font-size:30px;
+}
+.profile-name{font-family:'Fraunces',serif; font-size:20px; font-weight:600; color:var(--text)}
+.profile-mail{color:var(--text-mid); font-size:12px; margin-top:3px}
+
+.profile-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px}
+.pstat{padding:10px; background:var(--surface-2); border-radius:7px}
+.pstat-n{font-family:'Fraunces',serif; font-weight:600; font-size:18px; color:var(--text)}
+.pstat-l{font-size:11px; color:var(--text-dim); margin-top:1px}
+
+/* Simulator sliders */
+.sim-row{display:grid; grid-template-columns:170px 1fr 60px; gap:14px; align-items:center; padding:10px 0; border-bottom:1px dashed var(--border)}
+.sim-row:last-child{border-bottom:none}
+.sim-row label{font-size:13px; color:var(--text)}
+.sim-row input[type="range"]{width:100%; accent-color:var(--terra)}
+.sim-row .v{font-family:'Fraunces',serif; font-weight:600; color:var(--terra); text-align:right; font-size:14px}
+
+.delta-card{
+  margin-top:16px; padding:18px 20px;
+  background:var(--forest-soft); border:1px solid #C3D9CE; border-radius:10px;
+  display:flex; align-items:center; gap:16px;
+}
+.delta-num{font-family:'Fraunces',serif; font-size:38px; font-weight:600; color:var(--forest); letter-spacing:-1px}
+.delta-txt{font-size:13px; color:#2E5648}
+.delta-txt b{display:block; font-size:14px; margin-bottom:2px; color:var(--text)}
+
+/* Comparator */
+.compare-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.comp-col{background:var(--surface); border:1px solid var(--border); border-radius:11px; padding:18px 20px}
+.comp-head{font-family:'Fraunces',serif; font-size:15px; font-weight:600; color:var(--text); margin-bottom:14px; display:flex; align-items:center; justify-content:space-between}
+
+/* Alert list */
+.alert-card{
+  display:flex; align-items:center; gap:14px;
+  padding:14px 18px; background:var(--surface); border:1px solid var(--border);
+  border-left:3px solid var(--red); border-radius:9px; margin-bottom:10px;
+}
+.alert-av{
+  width:38px; height:38px; border-radius:9px;
+  background:var(--red-soft); color:var(--red);
+  display:grid; place-items:center;
+  font-weight:600; font-size:14px; flex-shrink:0;
+}
+.alert-body{flex:1}
+.alert-name{font-weight:600; font-size:14px; color:var(--text)}
+.alert-meta{font-size:12px; color:var(--text-mid); margin-top:2px}
+.alert-prob{font-family:'Fraunces',serif; font-weight:600; font-size:18px; color:var(--red)}
+
+/* Theme toggle */
+.theme-toggle{
+  position:relative; width:38px; height:38px;
+  background:var(--surface); border:1px solid var(--border); border-radius:9px;
+  cursor:pointer; display:grid; place-items:center; color:var(--text);
+}
+.theme-toggle:hover{background:var(--surface-2)}
+
+/* Cmd palette */
+.cmd-overlay{
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4);
+  z-index:100; backdrop-filter:blur(4px);
+  align-items:flex-start; justify-content:center; padding-top:120px;
+}
+.cmd-overlay.open{display:flex}
+.cmd-box{
+  width:520px; max-width:90vw; background:var(--surface);
+  border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow-lg);
+  overflow:hidden;
+}
+.cmd-input-wrap{display:flex; align-items:center; gap:10px; padding:14px 18px; border-bottom:1px solid var(--border)}
+.cmd-input-wrap input{flex:1; background:none; border:none; color:var(--text); font-size:15px; font-family:inherit; outline:none}
+.cmd-list{max-height:340px; overflow-y:auto; padding:6px 0}
+.cmd-item{display:flex; align-items:center; gap:11px; padding:9px 18px; cursor:pointer; font-size:13px; color:var(--text)}
+.cmd-item:hover, .cmd-item.sel{background:var(--surface-2)}
+.cmd-item-cat{color:var(--text-dim); font-size:11px; margin-left:auto}
+
+@media (max-width: 1100px){
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  .row-2,.row-3{grid-template-columns:1fr}
+  .profile-block{grid-template-columns:1fr}
+  .compare-grid{grid-template-columns:1fr}
+  .sim-row{grid-template-columns:1fr; gap:6px}
+}
+@media (max-width: 760px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .main{padding:18px 16px}
+  .kpi-row{grid-template-columns:1fr}
+  .search-wrap{min-width:0; flex:1}
+  .result-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ───────── SIDEBAR ───────── -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mono">F</div>
+      <div class="brand-txt">Flow<span>RH</span></div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-head">Pilotage</div>
+      <button class="nav-item active" data-page="home">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12L12 3l9 9"/><path d="M5 10v10h14V10"/></svg>
+        Tableau de bord
+        <span class="nav-dot"></span>
+      </button>
+      <button class="nav-item" data-page="alerts">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.7 3.86a2 2 0 00-3.4 0z"/></svg>
+        Alertes
+        <span class="nav-dot"></span>
+      </button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-head">Analyse</div>
+      <button class="nav-item" data-page="predict">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+        Prédiction
+        <span class="nav-dot"></span>
+      </button>
+      <button class="nav-item" data-page="wellbeing">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        Bien-être
+        <span class="nav-dot"></span>
+      </button>
+      <button class="nav-item" data-page="compare">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+        Comparateur
+        <span class="nav-dot"></span>
+      </button>
+      <button class="nav-item" data-page="simulate">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Simulateur
+        <span class="nav-dot"></span>
+      </button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-head">Données</div>
+      <button class="nav-item" data-page="history">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        Historique
+        <span class="nav-dot"></span>
+      </button>
+      <button class="nav-item" data-page="account">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+        Mon compte
+        <span class="nav-dot"></span>
+      </button>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="user-mini" onclick="showPage('account')">
+        <div class="av" id="side-av">?</div>
+        <div class="user-info">
+          <b id="side-name">Invité</b>
+          <span id="side-status">Non connecté</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ───────── MAIN ───────── -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="greet">
+        <h1 id="greet-h">Bienvenue sur <em>FlowRH</em></h1>
+        <p id="greet-sub">Pilotez la rétention et l'engagement de vos collaborateurs</p>
+      </div>
+      <div class="top-actions">
+        <div class="search-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-dim)"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="search-input" placeholder="Rechercher un poste, un département..." onclick="openCmd()">
+          <span class="kbd">Ctrl K</span>
+        </div>
+        <button class="ico-btn" title="Notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13 21a2 2 0 01-4 0"/></svg>
+          <span class="bell-dot" id="bell-dot" style="display:none"></span>
+        </button>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Thème">
+          <svg id="theme-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ════════ PAGE : TABLEAU DE BORD ════════ -->
+    <div class="page active" id="page-home">
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-top">
+            <div class="kpi-name">Analyses réalisées</div>
+            <div class="kpi-acc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div>
+          </div>
+          <div class="kpi-num" id="kpi-tot">0</div>
+          <div class="kpi-delta up"><span class="arrow">↑</span><strong id="kpi-tot-d">—</strong><span class="lbl">vs sem. dern.</span></div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-top">
+            <div class="kpi-name">Risque élevé</div>
+            <div class="kpi-acc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg></div>
+          </div>
+          <div class="kpi-num" id="kpi-h">0</div>
+          <div class="kpi-delta down"><span class="arrow">!</span><strong>à traiter</strong><span class="lbl" id="kpi-h-l">aucun cas</span></div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-top">
+            <div class="kpi-name">Bien-être moyen</div>
+            <div class="kpi-acc fo"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+          </div>
+          <div class="kpi-num" id="kpi-wb">—</div>
+          <div class="kpi-delta up"><span class="arrow">↑</span><strong id="kpi-wb-l">—</strong><span class="lbl">dernière éval.</span></div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-top">
+            <div class="kpi-name">Collaborateurs stables</div>
+            <div class="kpi-acc bl"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+          </div>
+          <div class="kpi-num" id="kpi-l">0</div>
+          <div class="kpi-delta up"><span class="arrow">↑</span><strong id="kpi-l-d">—</strong><span class="lbl">faible risque</span></div>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Évolution du risque</div>
+              <div class="card-sub">Sur les 7 dernières analyses</div>
+            </div>
+            <button class="tag">Hebdomadaire <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          </div>
+          <div class="canvas-box"><canvas id="chartTrend"></canvas></div>
+        </div>
+
+        <div class="card cream">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Par département</div>
+              <div class="card-sub">Répartition des risques</div>
+            </div>
+          </div>
+          <div class="canvas-box short"><canvas id="chartDept"></canvas></div>
+          <div class="leg-row">
+            <div class="leg-it"><div class="leg-l">Élevé</div><div class="leg-v" id="leg-h">0</div></div>
+            <div class="leg-it f2"><div class="leg-l">Modéré</div><div class="leg-v" id="leg-m">0</div></div>
+            <div class="leg-it f3"><div class="leg-l">Faible</div><div class="leg-v" id="leg-l2">0</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="tbl-wrap">
+          <div class="tbl-head">
+            <div>
+              <div class="card-title">Analyses récentes</div>
+              <div class="card-sub">Les 5 dernières prédictions enregistrées</div>
+            </div>
+            <button class="tag" onclick="showPage('history')">Tout voir →</button>
+          </div>
+          <table>
+            <thead><tr><th>Profil</th><th>Département</th><th>Date</th><th>Risque</th><th style="width:80px;"></th></tr></thead>
+            <tbody id="recent-tb"><tr><td colspan="5" class="empty-state">Connectez-vous pour voir vos analyses</td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="card meter-card">
+          <div class="card-head" style="width:100%">
+            <div>
+              <div class="card-title">Score de bien-être</div>
+              <div class="card-sub">Dernière évaluation</div>
+            </div>
+          </div>
+          <div class="meter-svg-wrap">
+            <svg width="200" height="120" viewBox="0 0 200 120">
+              <path d="M 20 110 A 80 80 0 0 1 180 110" fill="none" stroke="var(--surface-3)" stroke-width="20" stroke-linecap="round"/>
+              <path d="M 20 110 A 80 80 0 0 1 180 110" fill="none" stroke="var(--terra)" stroke-width="20" stroke-linecap="round" id="meter-arc" stroke-dasharray="0 1000"/>
+            </svg>
+            <div class="meter-num" id="meter-n">—</div>
+          </div>
+          <div class="meter-lvl" id="meter-l">Aucune évaluation</div>
+          <div class="note" style="width:100%">
+            <div class="note-sq" id="note-sq">RH</div>
+            <div class="note-tx">
+              <b id="note-t">Action recommandée</b>
+              <span id="note-s">Lancez une évaluation pour obtenir des recommandations.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ════════ PAGE : PRÉDICTION ════════ -->
+    <div class="page" id="page-predict">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Prédiction du risque d'attrition</div>
+            <div class="card-sub">Renseignez les caractéristiques du collaborateur à analyser</div>
+          </div>
+          <span class="tag">Modèle v1.0</span>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Âge</label><input type="number" id="p-age" placeholder="35" min="18" max="65"></div>
+          <div class="field"><label>Département</label><select id="p-dept">
+            <option value="Sales">Commercial</option>
+            <option value="Research & Development">R&D</option>
+            <option value="Human Resources">Ressources humaines</option>
+          </select></div>
+          <div class="field"><label>Poste</label><select id="p-role">
+            <option value="Sales Executive">Cadre commercial</option>
+            <option value="Research Scientist">Chercheur</option>
+            <option value="Laboratory Technician">Technicien labo</option>
+            <option value="Manufacturing Director">Directeur production</option>
+            <option value="Manager">Manager</option>
+            <option value="Human Resources">Chargé RH</option>
+            <option value="Healthcare Representative">Délégué médical</option>
+            <option value="Research Director">Directeur R&D</option>
+            <option value="Sales Representative">Commercial terrain</option>
+          </select></div>
+          <div class="field"><label>Salaire mensuel (€)</label><input type="number" id="p-salary" placeholder="3500" min="1000"></div>
+          <div class="field"><label>Ancienneté (années)</label><input type="number" id="p-years" placeholder="3" min="0" max="40"></div>
+          <div class="field"><label>Heures supplémentaires</label><select id="p-overtime"><option value="No">Non</option><option value="Yes">Oui</option></select></div>
+          <div class="field"><label>Satisfaction (1-4)</label><input type="number" id="p-satisfaction" placeholder="3" min="1" max="4"></div>
+          <div class="field"><label>Équilibre vie pro/perso (1-4)</label><input type="number" id="p-balance" placeholder="3" min="1" max="4"></div>
+        </div>
+        <div style="margin-top:18px; display:flex; gap:10px; align-items:center">
+          <button class="btn btn-terra" onclick="predict()">Lancer l'analyse <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+          <button class="btn btn-ghost" onclick="predictPdf()">Générer le PDF</button>
+          <button class="btn btn-ghost" onclick="explainPrediction()">Expliquer la prédiction</button>
+          <span id="p-spin" style="display:none"><span class="spin"></span></span>
+        </div>
+        <div class="alert alert-err" id="p-err"></div>
+
+        <div class="result" id="p-result">
+          <div class="result-grid">
+            <div>
+              <div class="result-lbl">Probabilité d'attrition</div>
+              <div class="result-big" id="p-num">—</div>
+              <div class="result-tag" id="p-tag"></div>
+            </div>
+            <div>
+              <div class="result-lbl">Préconisations</div>
+              <ul class="recs" id="p-recs"></ul>
+            </div>
+          </div>
+
+          <div id="explain-block" style="display:none; margin-top:24px; padding-top:24px; border-top:1px solid var(--border);">
+            <div class="result-lbl" style="margin-bottom:14px;">Pourquoi cette prédiction ? <span style="font-weight:400; color:var(--text-mid); text-transform:none; letter-spacing:0;">— analyse des facteurs déterminants</span></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+              <div>
+                <div style="font-size:13px; font-weight:600; color:var(--red); margin-bottom:10px; display:flex; align-items:center; gap:8px;">
+                  <span style="display:inline-block; width:8px; height:8px; background:var(--red); border-radius:2px;"></span>
+                  Facteurs aggravants
+                </div>
+                <div id="aggravating-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+              </div>
+              <div>
+                <div style="font-size:13px; font-weight:600; color:var(--green); margin-bottom:10px; display:flex; align-items:center; gap:8px;">
+                  <span style="display:inline-block; width:8px; height:8px; background:var(--green); border-radius:2px;"></span>
+                  Facteurs protecteurs
+                </div>
+                <div id="protective-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+              </div>
+            </div>
+            <div style="margin-top:18px; padding:12px 14px; background:var(--surface-2); border-radius:8px; font-size:12px; color:var(--text-mid); font-style:italic;" id="explain-note"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ PAGE : BIEN-ÊTRE ════════ -->
+    <div class="page" id="page-wellbeing">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Évaluation du bien-être</div>
+            <div class="card-sub">Quatre dimensions, 25 points chacune. Score final sur 100.</div>
+          </div>
+          <span class="tag">Notes 1 à 4</span>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Satisfaction au poste</label><input type="number" id="wb-job" placeholder="3" min="1" max="4"></div>
+          <div class="field"><label>Environnement</label><input type="number" id="wb-env" placeholder="3" min="1" max="4"></div>
+          <div class="field"><label>Relations équipe</label><input type="number" id="wb-rel" placeholder="3" min="1" max="4"></div>
+          <div class="field"><label>Équilibre vie pro/perso</label><input type="number" id="wb-balance" placeholder="3" min="1" max="4"></div>
+          <div class="field"><label>Heures supplémentaires</label><select id="wb-overtime"><option value="No">Non</option><option value="Yes">Oui</option></select></div>
+          <div class="field"><label>Ancienneté (années)</label><input type="number" id="wb-years" placeholder="3" min="0" max="40"></div>
+          <div class="field"><label>Années depuis promotion</label><input type="number" id="wb-promo" placeholder="1" min="0" max="15"></div>
+          <div class="field"><label>Niveau hiérarchique (1-5)</label><input type="number" id="wb-level" placeholder="2" min="1" max="5"></div>
+          <div class="field"><label>Salaire mensuel (€)</label><input type="number" id="wb-income" placeholder="3500" min="1000"></div>
+        </div>
+        <div style="margin-top:18px; display:flex; gap:10px; align-items:center">
+          <button class="btn btn-terra" onclick="wbPredict()">Calculer le score <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+          <span id="wb-spin" style="display:none"><span class="spin"></span></span>
+        </div>
+        <div class="alert alert-err" id="wb-err"></div>
+
+        <div class="result" id="wb-result">
+          <div class="result-grid">
+            <div>
+              <div class="result-lbl">Score global</div>
+              <div class="result-big" id="wb-num">—</div>
+              <div class="result-tag" id="wb-tag"></div>
+              <div class="wb-bars" id="wb-bars"></div>
+            </div>
+            <div>
+              <div class="result-lbl">Recommandations</div>
+              <ul class="recs" id="wb-recs"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ PAGE : COMPARATEUR ════════ -->
+    <div class="page" id="page-compare">
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Comparateur de profils</div>
+            <div class="card-sub">Analysez deux collaborateurs côte à côte pour décider d'une action prioritaire</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="runCompare()">Comparer</button>
+        </div>
+        <div class="compare-grid">
+          <div class="comp-col">
+            <div class="comp-head">Collaborateur A <span style="font-size:11px;color:var(--text-dim);font-weight:400">profil de référence</span></div>
+            <div class="form-grid">
+              <div class="field"><label>Âge</label><input type="number" id="cA-age" placeholder="35"></div>
+              <div class="field"><label>Salaire mensuel (€)</label><input type="number" id="cA-salary" placeholder="3500"></div>
+              <div class="field"><label>Ancienneté</label><input type="number" id="cA-years" placeholder="3"></div>
+              <div class="field"><label>Heures sup.</label><select id="cA-ot"><option value="No">Non</option><option value="Yes">Oui</option></select></div>
+              <div class="field"><label>Satisfaction</label><input type="number" id="cA-sat" placeholder="3" min="1" max="4"></div>
+              <div class="field"><label>Équilibre</label><input type="number" id="cA-bal" placeholder="3" min="1" max="4"></div>
+            </div>
+            <div id="cA-res" style="display:none; margin-top:14px; padding:14px; background:var(--surface-2); border-radius:8px">
+              <div style="font-size:11px; color:var(--text-mid); text-transform:uppercase; letter-spacing:0.7px; font-weight:600">Risque</div>
+              <div class="result-big" id="cA-num" style="font-size:42px; margin-top:4px"></div>
+              <div class="result-tag" id="cA-tag" style="margin-top:8px"></div>
+            </div>
+          </div>
+          <div class="comp-col">
+            <div class="comp-head">Collaborateur B <span style="font-size:11px;color:var(--text-dim);font-weight:400">profil de comparaison</span></div>
+            <div class="form-grid">
+              <div class="field"><label>Âge</label><input type="number" id="cB-age" placeholder="35"></div>
+              <div class="field"><label>Salaire mensuel (€)</label><input type="number" id="cB-salary" placeholder="3500"></div>
+              <div class="field"><label>Ancienneté</label><input type="number" id="cB-years" placeholder="3"></div>
+              <div class="field"><label>Heures sup.</label><select id="cB-ot"><option value="No">Non</option><option value="Yes">Oui</option></select></div>
+              <div class="field"><label>Satisfaction</label><input type="number" id="cB-sat" placeholder="3" min="1" max="4"></div>
+              <div class="field"><label>Équilibre</label><input type="number" id="cB-bal" placeholder="3" min="1" max="4"></div>
+            </div>
+            <div id="cB-res" style="display:none; margin-top:14px; padding:14px; background:var(--surface-2); border-radius:8px">
+              <div style="font-size:11px; color:var(--text-mid); text-transform:uppercase; letter-spacing:0.7px; font-weight:600">Risque</div>
+              <div class="result-big" id="cB-num" style="font-size:42px; margin-top:4px"></div>
+              <div class="result-tag" id="cB-tag" style="margin-top:8px"></div>
+            </div>
+          </div>
+        </div>
+        <div id="comp-verdict" style="display:none; margin-top:14px; padding:16px 20px; background:var(--ink); color:var(--bg); border-radius:10px; font-size:13px; line-height:1.55"></div>
+      </div>
+    </div>
+
+    <!-- ════════ PAGE : SIMULATEUR ════════ -->
+    <div class="page" id="page-simulate">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Simulateur de leviers</div>
+            <div class="card-sub">Modifiez les paramètres pour visualiser l'impact sur la probabilité d'attrition</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="simReset()">Réinitialiser</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:24px; align-items:start">
+          <div>
+            <div class="sim-row">
+              <label>Salaire mensuel</label>
+              <input type="range" id="sim-salary" min="1500" max="15000" value="4500" step="500" oninput="simCalc()">
+              <div class="v" id="sim-salary-v">4 500 €</div>
+            </div>
+            <div class="sim-row">
+              <label>Satisfaction au poste</label>
+              <input type="range" id="sim-sat" min="1" max="4" value="3" oninput="simCalc()">
+              <div class="v" id="sim-sat-v">3 / 4</div>
+            </div>
+            <div class="sim-row">
+              <label>Équilibre vie pro/perso</label>
+              <input type="range" id="sim-bal" min="1" max="4" value="3" oninput="simCalc()">
+              <div class="v" id="sim-bal-v">3 / 4</div>
+            </div>
+            <div class="sim-row">
+              <label>Heures supplémentaires</label>
+              <select id="sim-ot" onchange="simCalc()" style="margin-left:0">
+                <option value="No">Non</option>
+                <option value="Yes">Oui</option>
+              </select>
+              <div class="v" id="sim-ot-v">—</div>
+            </div>
+            <div class="sim-row">
+              <label>Années depuis promotion</label>
+              <input type="range" id="sim-promo" min="0" max="10" value="2" oninput="simCalc()">
+              <div class="v" id="sim-promo-v">2 ans</div>
+            </div>
+            <div style="margin-top:18px"><button class="btn btn-terra" onclick="simRun()">Évaluer ce scénario</button></div>
+            <div class="alert alert-err" id="sim-err"></div>
+          </div>
+          <div>
+            <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:11px; padding:24px 22px; text-align:center">
+              <div class="result-lbl">Probabilité estimée</div>
+              <div class="result-big" id="sim-num" style="margin:8px 0; font-size:64px">—</div>
+              <div class="result-tag" id="sim-tag"></div>
+              <div class="delta-card" id="sim-delta" style="display:none">
+                <div class="delta-num" id="sim-delta-n">—</div>
+                <div class="delta-txt"><b>Effet du scénario</b><span id="sim-delta-t">vs. scénario de référence</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ PAGE : ALERTES ════════ -->
+    <div class="page" id="page-alerts">
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Liste des alertes</div>
+            <div class="card-sub">Collaborateurs présentant un risque d'attrition supérieur à 60%</div>
+          </div>
+          <span class="tag" id="alerts-count">0 alerte</span>
+        </div>
+        <div id="alerts-list">
+          <div class="empty-state">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><polyline points="20 6 9 17 4 12"/></svg>
+            <div>Aucune alerte active pour le moment</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ PAGE : HISTORIQUE ════════ -->
+    <div class="page" id="page-history">
+      <div class="card" style="margin-bottom:14px; padding:18px 22px">
+        <div class="card-head" style="margin-bottom:0">
+          <div>
+            <div class="card-title">Historique des analyses</div>
+            <div class="card-sub" id="hist-meta">Aucune analyse enregistrée</div>
+          </div>
+          <div style="display:flex; gap:8px">
+            <button class="btn btn-ghost btn-sm" onclick="loadHistory(1)">Actualiser</button>
+            <button class="btn btn-ghost btn-sm" onclick="exportCSV()">Exporter CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <div class="tbl-head">
+          <div class="filters">
+            <button class="flt active" data-f="all">Toutes</button>
+            <button class="flt" data-f="high">Élevé</button>
+            <button class="flt" data-f="mid">Modéré</button>
+            <button class="flt" data-f="low">Faible</button>
+          </div>
+          <input id="hist-search" placeholder="Rechercher..." style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:7px 12px;font-size:12px;outline:none;color:var(--text);font-family:inherit" oninput="renderHistory()">
+        </div>
+        <table>
+          <thead><tr><th>N°</th><th>Département</th><th>Poste</th><th>Salaire</th><th>Risque</th><th>Date</th></tr></thead>
+          <tbody id="hist-tb"><tr><td colspan="6" class="empty-state">Connectez-vous pour consulter votre historique</td></tr></tbody>
+        </table>
+        <div class="pagi">
+          <span id="pagi-info">—</span>
+          <div class="pagi-btns" id="pagi-btns"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ PAGE : COMPTE ════════ -->
+    <div class="page" id="page-account">
+
+      <div id="acc-out">
+        <div class="auth-wrap">
+          <div class="auth-tabs">
+            <button class="auth-tab active" onclick="switchAuth('login')" id="tab-login-b">Connexion</button>
+            <button class="auth-tab" onclick="switchAuth('register')" id="tab-reg-b">Inscription</button>
+          </div>
+          <div class="card" id="tab-login">
+            <div class="field" style="margin-bottom:12px"><label>Identifiant</label><input type="text" id="lg-user" placeholder="votre identifiant"></div>
+            <div class="field" style="margin-bottom:16px"><label>Mot de passe</label><input type="password" id="lg-pass" placeholder="••••••••"></div>
+            <button class="btn btn-primary" onclick="login()" style="width:100%; justify-content:center">Se connecter <span id="lg-spin" style="display:none"><span class="spin"></span></span></button>
+            <div class="alert alert-err" id="lg-err"></div>
+            <div class="alert alert-ok" id="lg-ok"></div>
+          </div>
+          <div class="card" id="tab-reg" style="display:none">
+            <div class="field" style="margin-bottom:12px"><label>Identifiant</label><input type="text" id="rg-user" placeholder="ex. marie_dupont"></div>
+            <div class="field" style="margin-bottom:12px"><label>Adresse email</label><input type="email" id="rg-mail" placeholder="vous@entreprise.fr"></div>
+            <div class="field" style="margin-bottom:16px"><label>Mot de passe</label><input type="password" id="rg-pass" placeholder="8 caractères minimum"></div>
+            <button class="btn btn-primary" onclick="register()" style="width:100%; justify-content:center">Créer un compte <span id="rg-spin" style="display:none"><span class="spin"></span></span></button>
+            <div class="alert alert-err" id="rg-err"></div>
+            <div class="alert alert-ok" id="rg-ok"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="acc-in" style="display:none">
+        <div class="profile-block">
+          <div class="profile-side">
+            <div class="av-big" id="prof-av">?</div>
+            <div class="profile-name" id="prof-name">—</div>
+            <div class="profile-mail" id="prof-mail">Membre FlowRH</div>
+            <div class="profile-stats">
+              <div class="pstat"><div class="pstat-n" id="pstat-1">0</div><div class="pstat-l">analyses</div></div>
+              <div class="pstat"><div class="pstat-n" id="pstat-2">0</div><div class="pstat-l">alertes</div></div>
+              <div class="pstat"><div class="pstat-n" id="pstat-3">—</div><div class="pstat-l">bien-être</div></div>
+            </div>
+            <button class="btn btn-danger" style="width:100%; justify-content:center; margin-top:16px" onclick="logout()">Déconnexion</button>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:14px">
+              <div class="card-title" style="margin-bottom:10px">Activité récente</div>
+              <div id="acc-recent">Vos analyses apparaîtront ici.</div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:10px">Préférences</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border)">
+                <div><div style="font-weight:600; font-size:13px">Thème de l'interface</div><div style="font-size:12px; color:var(--text-mid)">Clair ou sombre</div></div>
+                <button class="btn btn-ghost btn-sm" onclick="toggleTheme()" id="theme-label">Basculer</button>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0">
+                <div><div style="font-weight:600; font-size:13px">Données stockées</div><div style="font-size:12px; color:var(--text-mid)">Effacer le cache local</div></div>
+                <button class="btn btn-ghost btn-sm" onclick="if(confirm('Effacer les préférences locales ?')){localStorage.clear(); location.reload();}">Effacer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- ════════ COMMAND PALETTE (Ctrl+K) ════════ -->
+<div class="cmd-overlay" id="cmd-overlay" onclick="if(event.target===this)closeCmd()">
+  <div class="cmd-box">
+    <div class="cmd-input-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-dim)"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="cmd-input" placeholder="Tapez une commande...">
+      <span class="kbd">Esc</span>
+    </div>
+    <div class="cmd-list" id="cmd-list"></div>
+  </div>
+</div>
+
+<script>
+const API = window.location.origin;
+let token = localStorage.getItem('token');
+let username = localStorage.getItem('username');
+let allPreds = [];
+let curFilter = 'all', curPage = 1;
+let baselineProb = null;
+let chartDept, chartTrend;
+
+if (typeof Chart !== 'undefined') {
+  Chart.defaults.color = getCSS('--text-mid');
+  Chart.defaults.borderColor = getCSS('--border');
+  Chart.defaults.font.family = "'DM Sans', sans-serif";
+  Chart.defaults.font.size = 11;
+}
+
+function getCSS(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || '#888'; }
+
+// ─── Theme ───
+const savedTheme = localStorage.getItem('theme') || 'light';
+document.documentElement.setAttribute('data-theme', savedTheme);
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('theme-ico').innerHTML = next === 'dark'
+    ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+    : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+  if (chartDept || chartTrend) renderOverview();
+}
+
+// ─── Navigation ───
+document.querySelectorAll('.nav-item').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-' + id);
+  if (pg) pg.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => { if (n.dataset.page === id) n.classList.add('active'); });
+  const titles = {
+    home: ['Bienvenue sur <em>FlowRH</em>', 'Pilotez la rétention et l\'engagement de vos collaborateurs'],
+    predict: ['Prédiction d\'attrition', 'Évaluez le risque de départ d\'un collaborateur'],
+    wellbeing: ['Évaluation du bien-être', 'Score sur 100 réparti en quatre dimensions'],
+    compare: ['Comparateur de profils', 'Confrontez deux profils pour prioriser une action'],
+    simulate: ['Simulateur de leviers', 'Mesurez l\'impact d\'une décision avant de la prendre'],
+    alerts: ['Alertes de rétention', 'Les collaborateurs nécessitant une action immédiate'],
+    history: ['Historique des analyses', 'Toutes les analyses réalisées par votre compte'],
+    account: ['Mon compte', 'Identifiants, statistiques et préférences']
+  };
+  const t = titles[id];
+  if (t) {
+    document.getElementById('greet-h').innerHTML = t[0];
+    document.getElementById('greet-sub').textContent = t[1];
+  }
+  if (id === 'history') renderHistory();
+  if (id === 'alerts') renderAlerts();
+  if (id === 'simulate') simCalc();
+}
+
+// ─── Auth UI ───
+function switchAuth(t){
+  document.querySelectorAll('.auth-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + (t==='login'?'login':'reg') + '-b').classList.add('active');
+  document.getElementById('tab-login').style.display = t === 'login' ? 'block' : 'none';
+  document.getElementById('tab-reg').style.display = t === 'register' ? 'block' : 'none';
+}
+
+function updateAuthUI(){
+  const inn = !!token;
+  document.getElementById('acc-out').style.display = inn ? 'none' : 'block';
+  document.getElementById('acc-in').style.display = inn ? 'block' : 'none';
+  const sideAv = document.getElementById('side-av');
+  const sideName = document.getElementById('side-name');
+  const sideStatus = document.getElementById('side-status');
+  if (inn && username){
+    const ini = username.charAt(0).toUpperCase();
+    sideAv.textContent = ini;
+    sideName.textContent = username;
+    sideStatus.textContent = 'Connecté';
+    document.getElementById('prof-av').textContent = ini;
+    document.getElementById('prof-name').textContent = username;
+  } else {
+    sideAv.textContent = '?';
+    sideName.textContent = 'Invité';
+    sideStatus.textContent = 'Non connecté';
+  }
+}
+
+function showAlert(id, msg, type){
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = 'alert alert-' + (type === 'error' ? 'err' : 'ok') + ' show';
+  setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+async function login(){
+  const u = document.getElementById('lg-user').value.trim();
+  const p = document.getElementById('lg-pass').value;
+  if (!u || !p) return showAlert('lg-err', 'Merci de remplir les deux champs', 'error');
+  document.getElementById('lg-spin').style.display = 'inline-block';
+  try {
+    const fd = new FormData();
+    fd.append('username', u); fd.append('password', p);
+    const r = await fetch(API + '/auth/login', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'Identifiants incorrects');
+    token = d.access_token; username = u.toLowerCase();
+    localStorage.setItem('token', token); localStorage.setItem('username', username);
+    showAlert('lg-ok', 'Connexion réussie', 'ok');
+    updateAuthUI();
+    await loadHistory();
+    setTimeout(() => showPage('home'), 500);
+  } catch (e) { showAlert('lg-err', e.message, 'error'); }
+  finally { document.getElementById('lg-spin').style.display = 'none'; }
+}
+
+async function register(){
+  const u = document.getElementById('rg-user').value.trim();
+  const e = document.getElementById('rg-mail').value.trim();
+  const p = document.getElementById('rg-pass').value;
+  if (!u || !e || !p) return showAlert('rg-err', 'Tous les champs sont obligatoires', 'error');
+  document.getElementById('rg-spin').style.display = 'inline-block';
+  try {
+    const r = await fetch(API + '/auth/register', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u, email: e, password: p })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Données invalides');
+    token = d.access_token; username = u.toLowerCase();
+    localStorage.setItem('token', token); localStorage.setItem('username', username);
+    showAlert('rg-ok', 'Compte créé', 'ok');
+    updateAuthUI();
+    await loadHistory();
+    setTimeout(() => showPage('home'), 500);
+  } catch (err) { showAlert('rg-err', err.message, 'error'); }
+  finally { document.getElementById('rg-spin').style.display = 'none'; }
+}
+
+function logout(){
+  token = null; username = null;
+  localStorage.removeItem('token'); localStorage.removeItem('username');
+  allPreds = []; updateAuthUI(); renderOverview(); renderHistory();
+  showPage('account');
+}
+
+// ─── Payload helper ───
+function buildPayload(over){
+  const age = parseInt(document.getElementById('p-age').value) || 35;
+  const years = parseInt(document.getElementById('p-years').value) || 5;
+  return Object.assign({
+    Age: age, DailyRate: 800, DistanceFromHome: 5, Education: 3,
+    EnvironmentSatisfaction: 3, Gender: 'Male', HourlyRate: 65,
+    JobInvolvement: 3, JobLevel: 2,
+    JobSatisfaction: parseInt(document.getElementById('p-satisfaction').value) || 3,
+    MonthlyIncome: parseFloat(document.getElementById('p-salary').value) || 5000,
+    MonthlyRate: 14000, NumCompaniesWorked: 2,
+    OverTime: document.getElementById('p-overtime').value,
+    PercentSalaryHike: 14, PerformanceRating: 3,
+    RelationshipSatisfaction: 3, StockOptionLevel: 1,
+    TotalWorkingYears: Math.min(age - 18, Math.max(years, 1)),
+    TrainingTimesLastYear: 3,
+    WorkLifeBalance: parseInt(document.getElementById('p-balance').value) || 3,
+    YearsAtCompany: years,
+    YearsInCurrentRole: Math.min(years, 2),
+    YearsSinceLastPromotion: Math.min(years, 1),
+    YearsWithCurrManager: Math.min(years, 2),
+    BusinessTravel: 'Travel_Rarely',
+    Department: document.getElementById('p-dept').value,
+    EducationField: 'Life Sciences',
+    JobRole: document.getElementById('p-role').value,
+    MaritalStatus: 'Married'
+  }, over || {});
+}
+
+async function predict(){
+  if (!token) return showAlert('p-err', 'Veuillez vous connecter', 'error');
+  document.getElementById('p-spin').style.display = 'inline-block';
+  document.getElementById('explain-block').style.display = 'none';
+  try {
+    const pl = buildPayload();
+    const r = await fetch(API + '/attrition/predict', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify(pl)
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Données invalides');
+    showPredictResult(d, pl);
+    await loadHistory();
+  } catch (e) { showAlert('p-err', e.message, 'error'); }
+  finally { document.getElementById('p-spin').style.display = 'none'; }
+}
+
+async function predictPdf(){
+  if (!token) return showAlert('p-err', 'Veuillez vous connecter', 'error');
+  document.getElementById('p-spin').style.display = 'inline-block';
+  try {
+    const pl = buildPayload();
+    const r = await fetch(API + '/attrition/predict/pdf', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify(pl)
+    });
+    if (!r.ok) throw new Error('Échec de la génération du PDF');
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'rapport_attrition.pdf'; a.click();
+    URL.revokeObjectURL(url);
+    await loadHistory();
+  } catch (e) { showAlert('p-err', e.message, 'error'); }
+  finally { document.getElementById('p-spin').style.display = 'none'; }
+}
+
+// ═════════ EXPLICABILITÉ DES PRÉDICTIONS ═════════
+async function explainPrediction(){
+  if (!token) return showAlert('p-err', 'Veuillez vous connecter', 'error');
+  document.getElementById('p-spin').style.display = 'inline-block';
+  try {
+    const pl = buildPayload();
+    const r = await fetch(API + '/attrition/explain', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify(pl)
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Erreur d\'explication');
+    showPredictResult({ attrition_probability: d.attrition_probability, attrition_risk: d.attrition_risk }, pl);
+    renderFactors('aggravating-list', d.aggravating_factors, 'red');
+    renderFactors('protective-list', d.protective_factors, 'green');
+    document.getElementById('explain-note').textContent = d.explanation_note;
+    document.getElementById('explain-block').style.display = 'block';
+    document.getElementById('p-result').classList.add('show');
+  } catch (e) {
+    showAlert('p-err', e.message, 'error');
+  } finally {
+    document.getElementById('p-spin').style.display = 'none';
+  }
+}
+
+function renderFactors(containerId, factors, colorName){
+  const container = document.getElementById(containerId);
+  if (!factors || !factors.length) {
+    container.innerHTML = '<div style="color:var(--text-dim); font-size:12px; padding:8px 0;">Aucun facteur dans cette catégorie</div>';
+    return;
+  }
+  const color = colorName === 'red' ? 'var(--red)' : 'var(--green)';
+  const bgColor = colorName === 'red' ? 'var(--red-soft)' : 'var(--green-soft)';
+  const maxWeight = Math.max(...factors.map(f => f.relative_weight));
+  container.innerHTML = factors.map(f => {
+    const widthPct = (f.relative_weight / maxWeight * 100).toFixed(0);
+    return '<div style="display:flex; align-items:center; gap:10px; padding:8px 10px; background:' + bgColor + '; border-radius:6px;">'
+      + '<div style="flex:1; min-width:0;">'
+      + '<div style="font-size:12px; color:var(--text); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + f.label + '</div>'
+      + '<div style="height:4px; background:rgba(255,255,255,0.5); border-radius:2px; margin-top:4px; overflow:hidden;">'
+      + '<div style="height:100%; width:' + widthPct + '%; background:' + color + '; border-radius:2px;"></div>'
+      + '</div></div>'
+      + '<div style="font-family:\'Fraunces\',serif; font-weight:600; font-size:14px; color:' + color + '; min-width:42px; text-align:right;">' + f.relative_weight.toFixed(1) + '%</div>'
+      + '</div>';
+  }).join('');
+}
+
+function showPredictResult(d, pl){
+  const prob = d.attrition_probability;
+  const pct = Math.round(prob * 100);
+  const cls = prob >= 0.6 ? 'high' : prob >= 0.3 ? 'mid' : 'low';
+  const lbl = cls === 'high' ? 'Risque élevé' : cls === 'mid' ? 'Risque modéré' : 'Risque faible';
+  const num = document.getElementById('p-num');
+  num.textContent = pct + '%'; num.className = 'result-big ' + cls;
+  const tag = document.getElementById('p-tag');
+  tag.textContent = lbl; tag.className = 'result-tag ' + cls;
+  const recs = [];
+  if (pl.OverTime === 'Yes') recs.push('Limiter les heures supplémentaires de manière systématique');
+  if (pl.JobSatisfaction <= 2) recs.push('Programmer un entretien de cadrage pour identifier les irritants');
+  if (pl.WorkLifeBalance <= 2) recs.push('Étudier la mise en place d\'horaires aménagés ou télétravail');
+  if (pl.MonthlyIncome < 4000) recs.push('Réévaluer la rémunération au regard du marché');
+  if (cls === 'high') recs.push('Action immédiate : entretien individuel sous 7 jours');
+  if (cls === 'low' && !recs.length) recs.push('Maintenir les conditions actuelles, profil stable');
+  if (d.message && !recs.includes(d.message)) recs.push(d.message);
+  document.getElementById('p-recs').innerHTML = recs.map(r => '<li>' + r + '</li>').join('');
+  document.getElementById('p-result').classList.add('show');
+}
+
+async function wbPredict(){
+  if (!token) return showAlert('wb-err', 'Veuillez vous connecter', 'error');
+  document.getElementById('wb-spin').style.display = 'inline-block';
+  try {
+    const js = parseInt(document.getElementById('wb-job').value) || 3;
+    const en = parseInt(document.getElementById('wb-env').value) || 3;
+    const re = parseInt(document.getElementById('wb-rel').value) || 3;
+    const wb = parseInt(document.getElementById('wb-balance').value) || 3;
+    const ot = document.getElementById('wb-overtime').value;
+    const yc = parseInt(document.getElementById('wb-years').value) || 5;
+    const yp = parseInt(document.getElementById('wb-promo').value) || 1;
+    const lv = parseInt(document.getElementById('wb-level').value) || 2;
+    const inc = parseFloat(document.getElementById('wb-income').value) || 5000;
+    const pl = buildPayload({
+      JobSatisfaction: js, EnvironmentSatisfaction: en, RelationshipSatisfaction: re,
+      WorkLifeBalance: wb, OverTime: ot, YearsAtCompany: yc,
+      YearsSinceLastPromotion: Math.min(yp, yc),
+      YearsInCurrentRole: Math.min(yc, 2), YearsWithCurrManager: Math.min(yc, 2),
+      JobLevel: lv, MonthlyIncome: inc
+    });
+    const r = await fetch(API + '/wellbeing/predict', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify(pl)
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Données invalides');
+    const sc = d.wellbeing_score;
+    const cls = sc < 50 ? 'high' : sc < 65 ? 'mid' : 'low';
+    const num = document.getElementById('wb-num');
+    num.textContent = Math.round(sc); num.className = 'result-big ' + cls;
+    const tag = document.getElementById('wb-tag');
+    const fr = { 'Critique':'Critique', 'Faible':'Faible', 'Moyen':'Moyen', 'Bon':'Bon', 'Excellent':'Excellent' };
+    tag.textContent = fr[d.wellbeing_level] || d.wellbeing_level; tag.className = 'result-tag ' + cls;
+    const dim = d.dimensions;
+    document.getElementById('wb-bars').innerHTML = [
+      { l: 'Satisfaction', v: dim.satisfaction, c: 'f1' },
+      { l: 'Équilibre vie pro/perso', v: dim.equilibre_pro_perso, c: 'f2' },
+      { l: 'Stabilité', v: dim.stabilite_professionnelle, c: 'f3' },
+      { l: 'Rémunération', v: dim.remuneration, c: 'f4' }
+    ].map(d => '<div class="wb-row"><div class="wb-head"><span class="l">' + d.l + '</span><span class="v">' + Math.round(d.v) + ' / 25</span></div><div class="wb-track"><div class="wb-fill ' + d.c + '" style="width:' + (d.v/25*100).toFixed(0) + '%"></div></div></div>').join('');
+    document.getElementById('wb-recs').innerHTML = (d.recommandations || []).map(r => '<li>' + r + '</li>').join('');
+    document.getElementById('wb-result').classList.add('show');
+    document.getElementById('kpi-wb').textContent = Math.round(sc);
+    document.getElementById('kpi-wb-l').textContent = fr[d.wellbeing_level] || d.wellbeing_level;
+    document.getElementById('meter-n').textContent = Math.round(sc);
+    document.getElementById('meter-l').textContent = fr[d.wellbeing_level] || d.wellbeing_level;
+    const arc = 250;
+    document.getElementById('meter-arc').setAttribute('stroke-dasharray', (sc/100*arc) + ' 1000');
+    document.getElementById('meter-arc').setAttribute('stroke',
+      sc >= 65 ? getCSS('--forest') : sc >= 50 ? getCSS('--ocre') : getCSS('--red'));
+    document.getElementById('pstat-3').textContent = Math.round(sc);
+    const noteTitle = sc >= 80 ? 'Profil engagé' : sc >= 65 ? 'Situation saine' : sc >= 50 ? 'Vigilance requise' : 'Action prioritaire';
+    const noteSub = sc >= 80 ? 'Maintenir les conditions actuelles.' :
+                    sc >= 65 ? 'Continuer le suivi régulier.' :
+                    sc >= 50 ? 'Programmer un entretien dans les semaines à venir.' :
+                    'Plan d\'action recommandé sous 7 jours.';
+    document.getElementById('note-t').textContent = noteTitle;
+    document.getElementById('note-s').textContent = noteSub;
+  } catch (e) { showAlert('wb-err', e.message, 'error'); }
+  finally { document.getElementById('wb-spin').style.display = 'none'; }
+}
+
+// ─── Compare ───
+async function runCompare(){
+  if (!token) return alert('Connectez-vous pour comparer');
+  const cols = ['A', 'B'];
+  for (const c of cols){
+    const age = parseInt(document.getElementById('c'+c+'-age').value) || 35;
+    const years = parseInt(document.getElementById('c'+c+'-years').value) || 3;
+    const pl = {
+      Age: age, DailyRate: 800, DistanceFromHome: 5, Education: 3,
+      EnvironmentSatisfaction: 3, Gender: 'Male', HourlyRate: 65,
+      JobInvolvement: 3, JobLevel: 2,
+      JobSatisfaction: parseInt(document.getElementById('c'+c+'-sat').value) || 3,
+      MonthlyIncome: parseFloat(document.getElementById('c'+c+'-salary').value) || 4000,
+      MonthlyRate: 14000, NumCompaniesWorked: 2,
+      OverTime: document.getElementById('c'+c+'-ot').value,
+      PercentSalaryHike: 14, PerformanceRating: 3,
+      RelationshipSatisfaction: 3, StockOptionLevel: 1,
+      TotalWorkingYears: Math.min(age - 18, Math.max(years, 1)),
+      TrainingTimesLastYear: 3,
+      WorkLifeBalance: parseInt(document.getElementById('c'+c+'-bal').value) || 3,
+      YearsAtCompany: years, YearsInCurrentRole: Math.min(years, 2),
+      YearsSinceLastPromotion: Math.min(years, 1), YearsWithCurrManager: Math.min(years, 2),
+      BusinessTravel: 'Travel_Rarely', Department: 'Sales',
+      EducationField: 'Life Sciences', JobRole: 'Sales Executive', MaritalStatus: 'Married'
+    };
+    try {
+      const r = await fetch(API + '/attrition/predict', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify(pl)
+      });
+      const d = await r.json();
+      if (r.ok) {
+        const prob = d.attrition_probability;
+        const pct = Math.round(prob * 100);
+        const cls = prob >= 0.6 ? 'high' : prob >= 0.3 ? 'mid' : 'low';
+        document.getElementById('c'+c+'-num').textContent = pct + '%';
+        document.getElementById('c'+c+'-num').className = 'result-big ' + cls;
+        document.getElementById('c'+c+'-tag').textContent = cls === 'high' ? 'Risque élevé' : cls === 'mid' ? 'Risque modéré' : 'Risque faible';
+        document.getElementById('c'+c+'-tag').className = 'result-tag ' + cls;
+        document.getElementById('c'+c+'-res').style.display = 'block';
+        document.getElementById('c'+c+'-res').dataset.prob = prob;
+      }
+    } catch (e) { console.error(e); }
+  }
+  const pa = parseFloat(document.getElementById('cA-res').dataset.prob || 0);
+  const pb = parseFloat(document.getElementById('cB-res').dataset.prob || 0);
+  const verdict = document.getElementById('comp-verdict');
+  const diff = Math.abs(pa - pb) * 100;
+  if (pa > pb + 0.05) verdict.innerHTML = '<b>Collaborateur A</b> présente un risque supérieur de ' + diff.toFixed(0) + ' points. Action prioritaire à mener sur ce profil.';
+  else if (pb > pa + 0.05) verdict.innerHTML = '<b>Collaborateur B</b> présente un risque supérieur de ' + diff.toFixed(0) + ' points. Action prioritaire à mener sur ce profil.';
+  else verdict.innerHTML = 'Les deux profils présentent un niveau de risque comparable. Une approche groupée peut être envisagée.';
+  verdict.style.display = 'block';
+  await loadHistory();
+}
+
+// ─── Simulator ───
+function simCalc(){
+  document.getElementById('sim-salary-v').textContent = parseInt(document.getElementById('sim-salary').value).toLocaleString('fr-FR') + ' €';
+  document.getElementById('sim-sat-v').textContent = document.getElementById('sim-sat').value + ' / 4';
+  document.getElementById('sim-bal-v').textContent = document.getElementById('sim-bal').value + ' / 4';
+  document.getElementById('sim-ot-v').textContent = document.getElementById('sim-ot').value === 'Yes' ? 'Oui' : 'Non';
+  document.getElementById('sim-promo-v').textContent = document.getElementById('sim-promo').value + ' ans';
+}
+function simReset(){
+  document.getElementById('sim-salary').value = 4500;
+  document.getElementById('sim-sat').value = 3;
+  document.getElementById('sim-bal').value = 3;
+  document.getElementById('sim-ot').value = 'No';
+  document.getElementById('sim-promo').value = 2;
+  simCalc();
+  document.getElementById('sim-num').textContent = '—';
+  document.getElementById('sim-tag').textContent = '';
+  document.getElementById('sim-delta').style.display = 'none';
+}
+async function simRun(){
+  if (!token) return showAlert('sim-err', 'Veuillez vous connecter', 'error');
+  const sal = parseInt(document.getElementById('sim-salary').value);
+  const sat = parseInt(document.getElementById('sim-sat').value);
+  const bal = parseInt(document.getElementById('sim-bal').value);
+  const ot = document.getElementById('sim-ot').value;
+  const promo = parseInt(document.getElementById('sim-promo').value);
+  const pl = {
+    Age: 35, DailyRate: 800, DistanceFromHome: 5, Education: 3,
+    EnvironmentSatisfaction: 3, Gender: 'Male', HourlyRate: 65,
+    JobInvolvement: 3, JobLevel: 2, JobSatisfaction: sat,
+    MonthlyIncome: sal, MonthlyRate: 14000, NumCompaniesWorked: 2,
+    OverTime: ot, PercentSalaryHike: 14, PerformanceRating: 3,
+    RelationshipSatisfaction: 3, StockOptionLevel: 1,
+    TotalWorkingYears: 8, TrainingTimesLastYear: 3,
+    WorkLifeBalance: bal, YearsAtCompany: 5,
+    YearsInCurrentRole: 2, YearsSinceLastPromotion: Math.min(promo, 5),
+    YearsWithCurrManager: 2, BusinessTravel: 'Travel_Rarely',
+    Department: 'Sales', EducationField: 'Life Sciences',
+    JobRole: 'Sales Executive', MaritalStatus: 'Married'
+  };
+  try {
+    const r = await fetch(API + '/attrition/predict', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify(pl)
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error('Erreur de prédiction');
+    const prob = d.attrition_probability;
+    const pct = Math.round(prob * 100);
+    const cls = prob >= 0.6 ? 'high' : prob >= 0.3 ? 'mid' : 'low';
+    document.getElementById('sim-num').textContent = pct + '%';
+    document.getElementById('sim-num').className = 'result-big ' + cls;
+    document.getElementById('sim-tag').textContent = cls === 'high' ? 'Risque élevé' : cls === 'mid' ? 'Risque modéré' : 'Risque faible';
+    document.getElementById('sim-tag').className = 'result-tag ' + cls;
+    if (baselineProb === null) {
+      baselineProb = prob;
+      document.getElementById('sim-delta').style.display = 'none';
+    } else {
+      const delta = (baselineProb - prob) * 100;
+      const dn = document.getElementById('sim-delta-n');
+      const dt = document.getElementById('sim-delta-t');
+      dn.textContent = (delta >= 0 ? '−' : '+') + Math.abs(delta).toFixed(0) + ' pts';
+      dt.textContent = delta > 5 ? 'Ce scénario fait baisser le risque de manière significative' :
+                       delta > 0 ? 'Légère amélioration par rapport au scénario de référence' :
+                       delta > -5 ? 'Effet quasi nul' :
+                       'Ce scénario aggrave le risque, à éviter';
+      document.getElementById('sim-delta').style.display = 'flex';
+    }
+    await loadHistory();
+  } catch (e) { showAlert('sim-err', e.message, 'error'); }
+}
+
+// ─── Alerts ───
+function renderAlerts(){
+  const list = document.getElementById('alerts-list');
+  const cnt = document.getElementById('alerts-count');
+  if (!token) {
+    list.innerHTML = '<div class="empty-state">Connectez-vous pour voir vos alertes</div>';
+    cnt.textContent = '— alertes';
+    return;
+  }
+  const high = allPreds.filter(p => (p.attrition_probability || 0) >= 0.6);
+  cnt.textContent = high.length + (high.length > 1 ? ' alertes' : ' alerte');
+  document.getElementById('pstat-2').textContent = high.length;
+  document.getElementById('bell-dot').style.display = high.length ? 'block' : 'none';
+  if (!high.length) {
+    list.innerHTML = '<div class="empty-state"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><polyline points="20 6 9 17 4 12"/></svg><div>Aucune alerte active pour le moment</div></div>';
+    return;
+  }
+  list.innerHTML = high.map(p => {
+    const role = p.job_role || 'Poste inconnu';
+    const ini = role.split(' ').map(w => w.charAt(0)).join('').slice(0, 2).toUpperCase();
+    const date = p.date ? new Date(p.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+    return '<div class="alert-card"><div class="alert-av">' + ini + '</div><div class="alert-body"><div class="alert-name">' + role + ' · ' + (p.department || '—') + '</div><div class="alert-meta">Salaire : ' + (p.monthly_income ? p.monthly_income.toLocaleString('fr-FR') + ' €' : '—') + ' · Analysé le ' + date + '</div></div><div class="alert-prob">' + Math.round(p.attrition_probability * 100) + '%</div></div>';
+  }).join('');
+}
+
+// ─── History ───
+async function loadHistory(page){
+  if (!token) { renderHistory(); renderOverview(); return; }
+  if (page) curPage = page;
+  try {
+    const r = await fetch(API + '/attrition/history?page=' + curPage + '&limit=10', {
+      headers: { Authorization: 'Bearer ' + token }
+    });
+    if (!r.ok) throw new Error('Erreur d\'historique');
+    const d = await r.json();
+    allPreds = d.predictions || [];
+    document.getElementById('hist-meta').textContent = (d.total || 0) + ' analyse' + (d.total > 1 ? 's' : '') + ' au total';
+    document.getElementById('pstat-1').textContent = d.total || 0;
+    renderOverview(d);
+    renderHistory(d);
+    renderAlerts();
+  } catch (e) { console.error(e); }
+}
+
+function renderOverview(d){
+  const tot = d ? d.total : allPreds.length;
+  const high = allPreds.filter(p => (p.attrition_probability || 0) >= 0.6).length;
+  const mid = allPreds.filter(p => { const v = p.attrition_probability || 0; return v >= 0.3 && v < 0.6; }).length;
+  const low = allPreds.filter(p => (p.attrition_probability || 0) < 0.3).length;
+
+  document.getElementById('kpi-tot').textContent = tot || 0;
+  document.getElementById('kpi-h').textContent = high;
+  document.getElementById('kpi-l').textContent = low;
+  document.getElementById('kpi-tot-d').textContent = tot > 0 ? '+' + tot : '—';
+  document.getElementById('kpi-h-l').textContent = high > 0 ? 'cas signalés' : 'aucun cas';
+  document.getElementById('kpi-l-d').textContent = low > 0 ? '+' + low : '—';
+
+  document.getElementById('leg-h').textContent = high;
+  document.getElementById('leg-m').textContent = mid;
+  document.getElementById('leg-l2').textContent = low;
+
+  // Recent table
+  const tb = document.getElementById('recent-tb');
+  if (!allPreds.length) {
+    tb.innerHTML = token
+      ? '<tr><td colspan="5" class="empty-state">Aucune analyse pour le moment. Lancez votre première prédiction.</td></tr>'
+      : '<tr><td colspan="5" class="empty-state">Connectez-vous pour voir vos analyses</td></tr>';
+  } else {
+    tb.innerHTML = allPreds.slice(0, 5).map(p => {
+      const prob = p.attrition_probability || 0;
+      const cls = prob >= 0.6 ? 'high' : prob >= 0.3 ? 'mid' : 'low';
+      const lbl = cls === 'high' ? 'Élevé' : cls === 'mid' ? 'Modéré' : 'Faible';
+      const role = p.job_role || '—';
+      const dept = p.department || '—';
+      const ini = role.split(' ').map(w => w.charAt(0)).join('').slice(0, 2).toUpperCase();
+      const date = p.date ? new Date(p.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '—';
+      return '<tr><td><div style="display:flex;align-items:center;gap:10px"><div class="av" style="width:30px;height:30px;font-size:11px">' + ini + '</div>' + role + '</div></td><td class="cell-dim">' + dept + '</td><td class="cell-dim">' + date + '</td><td><span class="pill ' + cls + '">' + lbl + ' · ' + Math.round(prob*100) + '%</span></td><td><div class="row-act"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div></td></tr>';
+    }).join('');
+  }
+  // Recent in account
+  const accRecent = document.getElementById('acc-recent');
+  if (accRecent) {
+    if (!allPreds.length) accRecent.innerHTML = '<div style="color:var(--text-dim);font-size:13px">Aucune activité enregistrée pour le moment.</div>';
+    else accRecent.innerHTML = allPreds.slice(0, 4).map(p => {
+      const prob = p.attrition_probability || 0;
+      const cls = prob >= 0.6 ? 'high' : prob >= 0.3 ? 'mid' : 'low';
+      const lbl = cls === 'high' ? 'Élevé' : cls === 'mid' ? 'Modéré' : 'Faible';
+      const date = p.date ? new Date(p.date).toLocaleDateString('fr-FR') : '—';
+      return '<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px"><span>' + (p.job_role || '—') + ' · <span style="color:var(--text-dim)">' + (p.department || '—') + '</span></span><span class="pill ' + cls + '">' + lbl + '</span></div>';
+    }).join('');
+  }
+  initCharts();
+}
+
+function renderHistory(d){
+  const tb = document.getElementById('hist-tb');
+  if (!token) {
+    tb.innerHTML = '<tr><td colspan="6" class="empty-state">Connectez-vous pour consulter votre historique</td></tr>';
+    document.getElementById('pagi-info').textContent = '—';
+    document.getElementById('pagi-btns').innerHTML = '';
+    return;
+  }
+  let list = allPreds.slice();
+  if (curFilter !== 'all') {
+    list = list.filter(p => {
+      const v = p.attrition_probability || 0;
+      if (curFilter === 'high') return v >= 0.6;
+      if (curFilter === 'mid') return v >= 0.3 && v < 0.6;
+      if (curFilter === 'low') return v < 0.3;
+    });
+  }
+  const q = (document.getElementById('hist-search')?.value || '').toLowerCase();
+  if (q) list = list.filter(p =>
+    (p.department || '').toLowerCase().includes(q) ||
+    (p.job_role || '').toLowerCase().includes(q));
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="6" class="empty-state">Aucun résultat ne correspond à votre recherche</td></tr>';
+    document.getElementById('pagi-info').textContent = '0 résultat';
+    document.getElementById('pagi-btns').innerHTML = '';
+    return;
+  }
+  tb.innerHTML = list.map((p, i) => {
+    const prob = p.attrition_probability || 0;
+    const cls = prob >= 0.6 ? 'high' : prob >= 0.3 ? 'mid' : 'low';
+    const lbl = cls === 'high' ? 'Élevé' : cls === 'mid' ? 'Modéré' : 'Faible';
+    const date = p.date ? new Date(p.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+    const inc = p.monthly_income ? p.monthly_income.toLocaleString('fr-FR') + ' €' : '—';
+    return '<tr><td class="cell-dim">' + ((curPage-1)*10 + i + 1) + '</td><td>' + (p.department || '—') + '</td><td class="cell-dim">' + (p.job_role || '—') + '</td><td>' + inc + '</td><td><span class="pill ' + cls + '">' + lbl + ' · ' + Math.round(prob*100) + '%</span></td><td class="cell-dim">' + date + '</td></tr>';
+  }).join('');
+  if (d) {
+    const tot = d.total || list.length;
+    const pgs = d.total_pages || 1;
+    document.getElementById('pagi-info').textContent = 'Page ' + curPage + ' sur ' + pgs + ' · ' + tot + ' analyse' + (tot > 1 ? 's' : '');
+    let bt = '';
+    if (curPage > 1) bt += '<button onclick="loadHistory(' + (curPage-1) + ')">←</button>';
+    for (let i = 1; i <= pgs; i++) bt += '<button class="' + (i===curPage?'active':'') + '" onclick="loadHistory(' + i + ')">' + i + '</button>';
+    if (curPage < pgs) bt += '<button onclick="loadHistory(' + (curPage+1) + ')">→</button>';
+    document.getElementById('pagi-btns').innerHTML = bt;
+  }
+}
+
+document.querySelectorAll('.flt').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.flt').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  curFilter = b.dataset.f;
+  renderHistory();
+}));
+
+// ─── CSV Export ───
+function exportCSV(){
+  if (!allPreds.length) return alert('Aucune donnée à exporter');
+  const headers = ['N°', 'Département', 'Poste', 'Salaire mensuel', 'Probabilité', 'Risque', 'Date'];
+  const rows = allPreds.map((p, i) => {
+    const prob = p.attrition_probability || 0;
+    const risk = prob >= 0.6 ? 'Élevé' : prob >= 0.3 ? 'Modéré' : 'Faible';
+    return [i+1, p.department || '', p.job_role || '', p.monthly_income || '',
+            (prob*100).toFixed(1) + '%', risk, p.date || ''].join(';');
+  });
+  const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'flowrh-historique-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── Charts ───
+function initCharts(){
+  if (typeof Chart === 'undefined') return;
+  const preds = allPreds;
+  const depts = {};
+  preds.forEach(p => {
+    const d = p.department || 'Autre';
+    if (!depts[d]) depts[d] = { high: 0, mid: 0, low: 0 };
+    const v = p.attrition_probability || 0;
+    if (v >= 0.6) depts[d].high++;
+    else if (v >= 0.3) depts[d].mid++;
+    else depts[d].low++;
+  });
+  const labels = Object.keys(depts).length ? Object.keys(depts) : ['Commercial', 'R&D', 'RH'];
+  const high = labels.map(d => depts[d]?.high || 0);
+  const mid = labels.map(d => depts[d]?.mid || 0);
+  const low = labels.map(d => depts[d]?.low || 0);
+  if (!Object.keys(depts).length) { high[0] = 3; mid[1] = 4; low[2] = 1; }
+  if (chartDept) chartDept.destroy();
+  chartDept = new Chart(document.getElementById('chartDept'), {
+    type: 'bar',
+    data: { labels, datasets: [
+      { label: 'Élevé', data: high, backgroundColor: getCSS('--terra'), borderRadius: 6, borderSkipped: false, barThickness: 22 },
+      { label: 'Modéré', data: mid, backgroundColor: getCSS('--ocre'), borderRadius: 6, borderSkipped: false, barThickness: 22 },
+      { label: 'Faible', data: low, backgroundColor: getCSS('--forest'), borderRadius: 6, borderSkipped: false, barThickness: 22 }
+    ]},
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+        y: { display: false, beginAtZero: true }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { backgroundColor: getCSS('--ink'), titleColor: getCSS('--bg'), bodyColor: getCSS('--bg'), cornerRadius: 6, padding: 10 }
+      }
+    }
+  });
+  // Trend
+  const byDate = {};
+  preds.forEach(p => {
+    const k = p.date ? new Date(p.date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) : 'Aujourd\'hui';
+    if (!byDate[k]) byDate[k] = { tot: 0, high: 0 };
+    byDate[k].tot++;
+    if ((p.attrition_probability || 0) >= 0.6) byDate[k].high++;
+  });
+  const tl = Object.keys(byDate).length ? Object.keys(byDate) : ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  const td = Object.keys(byDate).length ? Object.values(byDate).map(v => v.tot) : [3, 5, 4, 7, 6, 4, 5];
+  const hd = Object.keys(byDate).length ? Object.values(byDate).map(v => v.high) : [1, 2, 1, 3, 2, 1, 2];
+  if (chartTrend) chartTrend.destroy();
+  const ctx = document.getElementById('chartTrend').getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, 240);
+  grad.addColorStop(0, getCSS('--terra') + '40');
+  grad.addColorStop(1, getCSS('--terra') + '00');
+  chartTrend = new Chart(ctx, {
+    type: 'line',
+    data: { labels: tl, datasets: [
+      { label: 'Analyses', data: td, borderColor: getCSS('--terra'), backgroundColor: grad, borderWidth: 2.5, tension: 0.35, fill: true, pointRadius: 0, pointHoverRadius: 6 },
+      { label: 'Risque élevé', data: hd, borderColor: getCSS('--ocre'), backgroundColor: 'transparent', borderWidth: 2, borderDash: [4, 4], tension: 0.35, pointRadius: 0, pointHoverRadius: 5 }
+    ]},
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+        y: { grid: { color: getCSS('--border') }, ticks: { font: { size: 11 }, stepSize: 1 }, beginAtZero: true }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { backgroundColor: getCSS('--ink'), titleColor: getCSS('--bg'), bodyColor: getCSS('--bg'), cornerRadius: 6, padding: 10 }
+      }
+    }
+  });
+}
+
+// ─── Command palette ───
+const cmds = [
+  { l: 'Tableau de bord', p: 'home', c: 'Page' },
+  { l: 'Nouvelle prédiction', p: 'predict', c: 'Action' },
+  { l: 'Évaluer le bien-être', p: 'wellbeing', c: 'Action' },
+  { l: 'Comparer deux profils', p: 'compare', c: 'Action' },
+  { l: 'Simulateur de leviers', p: 'simulate', c: 'Action' },
+  { l: 'Voir les alertes', p: 'alerts', c: 'Page' },
+  { l: 'Historique complet', p: 'history', c: 'Page' },
+  { l: 'Mon compte', p: 'account', c: 'Page' },
+  { l: 'Basculer le thème', p: '_theme', c: 'Préférence' },
+  { l: 'Exporter en CSV', p: '_csv', c: 'Action' }
+];
+let cmdSel = 0;
+function openCmd(){
+  document.getElementById('cmd-overlay').classList.add('open');
+  document.getElementById('cmd-input').value = '';
+  renderCmd();
+  setTimeout(() => document.getElementById('cmd-input').focus(), 50);
+}
+function closeCmd(){ document.getElementById('cmd-overlay').classList.remove('open'); }
+function renderCmd(){
+  const q = document.getElementById('cmd-input').value.toLowerCase();
+  const list = cmds.filter(c => c.l.toLowerCase().includes(q));
+  document.getElementById('cmd-list').innerHTML = list.map((c, i) =>
+    '<div class="cmd-item' + (i === cmdSel ? ' sel' : '') + '" onclick="doCmd(\'' + c.p + '\')"><span>' + c.l + '</span><span class="cmd-item-cat">' + c.c + '</span></div>'
+  ).join('');
+}
+function doCmd(p){
+  closeCmd();
+  if (p === '_theme') toggleTheme();
+  else if (p === '_csv') exportCSV();
+  else showPage(p);
+}
+document.getElementById('cmd-input').addEventListener('input', () => { cmdSel = 0; renderCmd(); });
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); openCmd(); }
+  if (e.key === 'Escape') closeCmd();
+  if (document.getElementById('cmd-overlay').classList.contains('open')) {
+    if (e.key === 'Enter') {
+      const q = document.getElementById('cmd-input').value.toLowerCase();
+      const list = cmds.filter(c => c.l.toLowerCase().includes(q));
+      if (list[cmdSel]) doCmd(list[cmdSel].p);
+    }
+  }
+});
+
+// ─── Boot ───
+updateAuthUI();
+simCalc();
+if (token) loadHistory();
+else renderOverview();
+</script>
+</body>
+</html>

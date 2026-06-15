@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.db
+.env
+tests/
+api.log
+ml_models/*.csv
+ml_models/*.ipynb
